@@ -1,58 +1,127 @@
-```mermaid
 %%{init: {
+  "layout": "elk",
   "theme": "base",
   "themeVariables": {
     "background": "#FFFFFF",
-    "primaryColor": "#EDF7F7",
-    "primaryTextColor": "#102A33",
-    "primaryBorderColor": "#14747E",
     "lineColor": "#14747E",
     "fontFamily": "Cairo, Tajawal, Segoe UI, sans-serif",
-    "fontSize": "13px"
+    "fontSize": "12px"
   },
-  "flowchart": { "curve": "basis", "nodeSpacing": 24, "rankSpacing": 48 }
+  "flowchart": { "nodeSpacing": 20, "rankSpacing": 35 }
 }}%%
-flowchart LR
-    classDef actor fill:#0B4F5C,stroke:#073640,stroke-width:2px,color:#FFFFFF,font-weight:bold
-    classDef uc fill:#EDF7F7,stroke:#14747E,stroke-width:1.6px,color:#102A33,font-weight:bold
-    classDef cond fill:#FFF7E6,stroke:#C67F1A,stroke-width:1.6px,stroke-dasharray: 4 3,color:#5C3A00,font-weight:bold
-    classDef ext fill:#EEF2FF,stroke:#3B5BDB,stroke-width:1.6px,color:#1E3A8A,font-weight:bold
+flowchart TB
+    classDef entity fill:#FFFFFF,stroke:#0B4F5C,stroke-width:2.2px,color:#0B4F5C,font-weight:bold
+    classDef rel fill:#FFF7E6,stroke:#C67F1A,stroke-width:1.8px,color:#5C3A00,font-weight:bold
+    classDef attr fill:#EDF7F7,stroke:#14747E,stroke-width:1.3px,color:#102A33
+    classDef pk fill:#E0F2F1,stroke:#0B4F5C,stroke-width:1.8px,color:#0B4F5C,font-weight:bold
 
-    ADM["مسؤول النظام<br/>ADM"]
-    SCH["مسؤول الجداول<br/>SCH"]
-    LEC["عضو هيئة التدريس<br/>LEC"]
-    STU["الطالب<br/>STU"]
-    LAB["مسؤول السلامة<br/>LAB"]
-    MNT["مسؤول الصيانة<br/>MNT"]
+    %% --- الكيانات (مستطيلات) ---
+    ROLES["ROLES<br/>الأدوار"]
+    USERS["USERS<br/>المستخدمون"]
+    PERMISSIONS["PERMISSIONS<br/>الأذونات"]
+    ROLE_PERMS["ROLE_PERMISSIONS<br/>أذونات الأدوار"]
+    USER_PERMS["USER_PERMISSIONS<br/>التفويضات"]
+    USER_SESS["USER_SESSIONS<br/>الجلسات"]
+    NOTIFS["NOTIFICATIONS<br/>الإشعارات"]
+    NOTIF_REC["NOTIFICATION_RECIPIENTS<br/>مستلمو الإشعارات"]
+    ALERTS["ALERTS<br/>التنبيهات"]
 
-    subgraph SYS ["منصة الحرم الجامعي الذكي — Smart Campus Platform (RBAC)"]
-        direction TB
-        UC1(["تسجيل الدخول والتحقق<br/>AUTH-FR"])
-        UC2(["إدارة المستخدمين والأدوار<br/>USR-FR / تعطيل دون حذف"])
-        UC3(["إدارة بطاقات التعريف<br/>CARD-FR / card_uid"])
-        UC4(["عرض الجداول والقاعات<br/>قراءة متزامنة"])
-        UC5(["متابعة الحضور والانصراف<br/>حسب النطاق"])
-        UC6(["مراقبة الوحدات والأجهزة<br/>CLS-01 / LAB-01 / WTR-01"])
-        UC7(["التحكم اليدوي بالأجهزة<br/>بإذن / مشروط*"])
-        UC8(["متابعة ومراجعة التنبيهات<br/>دون حذف السجل"])
-        UC9(["استعراض التقارير وسجل التدقيق<br/>Audit Log — بإذن"])
-    end
+    %% --- العلاقات (معينات) ---
+    R1{"assigns_role"}
+    R2{"grants"}
+    R3{"included_in"}
+    R4{"receives_delegation"}
+    R5{"scoped_permission"}
+    R6{"opens"}
+    R7{"receives"}
+    R8{"delivered_to"}
+    R9{"triggers_optional"}
 
-    FRAPPE["النظام الأكاديمي الخارجي<br/>Frappe Education"]
+    %% --- ربط الكيانات بالعلاقات ---
+    ROLES ---|1| R1
+    R1 ---|N| USERS
 
-    ADM --> UC1 & UC2 & UC3 & UC4 & UC5 & UC6 & UC7 & UC8 & UC9
-    SCH --> UC1 & UC4
-    SCH -.->|تعديل الجداول ونقل القاعات| FRAPPE
-    UC4 -.->|مزامنة قراءة عبر الخادم| FRAPPE
-    LEC --> UC1 & UC4 & UC5 & UC6
-    LEC -.->|مشروط ومعطّل افتراضيًا| UC7
-    STU --> UC1 & UC4 & UC5
-    LAB --> UC1 & UC6 & UC8
-    MNT --> UC1 & UC6 & UC8
+    ROLES ---|1| R2
+    R2 ---|N| ROLE_PERMS
 
-    class ADM,SCH,LEC,STU,LAB,MNT actor
-    class UC1,UC2,UC3,UC4,UC5,UC6,UC8,UC9 uc
-    class UC7 cond
-    class FRAPPE ext
-    style SYS fill:#FAFAFA,stroke:#14747E,stroke-width:1.8px,color:#0B4F5C
-```
+    PERMISSIONS ---|1| R3
+    R3 ---|N| ROLE_PERMS
+
+    USERS ---|1| R4
+    R4 ---|N| USER_PERMS
+
+    PERMISSIONS ---|1| R5
+    R5 ---|N| USER_PERMS
+
+    USERS ---|1| R6
+    R6 ---|N| USER_SESS
+
+    USERS ---|1| R7
+    R7 ---|N| NOTIF_REC
+
+    NOTIFS ---|1| R8
+    R8 ---|N| NOTIF_REC
+
+    ALERTS ---|0..1| R9
+    R9 ---|N| NOTIFS
+
+    %% --- خصائص ROLES ---
+    ROLES --> AR1(["<u>role_code</u>"])
+    ROLES --> AR2(["role_name_ar"])
+    ROLES --> AR3(["description"])
+
+    %% --- خصائص USERS ---
+    USERS --> AU1(["<u>user_id</u>"])
+    USERS --> AU2(["username"])
+    USERS --> AU3(["password_hash"])
+    USERS --> AU4(["display_name"])
+    USERS --> AU5(["external_ref_id"])
+    USERS --> AU6(["is_active"])
+    USERS --> AU7(["created_at"])
+
+    %% --- خصائص PERMISSIONS ---
+    PERMISSIONS --> AP1(["<u>permission_code</u>"])
+    PERMISSIONS --> AP2(["resource_name"])
+    PERMISSIONS --> AP3(["action_type"])
+    PERMISSIONS --> AP4(["requires_explicit_grant"])
+
+    %% --- خصائص ROLE_PERMISSIONS ---
+    ROLE_PERMS --> ARP1(["scope_type"])
+
+    %% --- خصائص USER_PERMISSIONS ---
+    USER_PERMS --> AUP1(["<u>delegation_id</u>"])
+    USER_PERMS --> AUP2(["scope_room_id"])
+    USER_PERMS --> AUP3(["scope_session_id"])
+    USER_PERMS --> AUP4(["is_enabled"])
+    USER_PERMS --> AUP5(["expires_at"])
+
+    %% --- خصائص USER_SESSIONS ---
+    USER_SESS --> AUS1(["<u>auth_session_id</u>"])
+    USER_SESS --> AUS2(["is_revoked"])
+    USER_SESS --> AUS3(["expires_at"])
+    USER_SESS --> AUS4(["created_at"])
+
+    %% --- خصائص NOTIFICATIONS ---
+    NOTIFS --> AN1(["<u>notification_id</u>"])
+    NOTIFS --> AN2(["event_type"])
+    NOTIFS --> AN3(["severity"])
+    NOTIFS --> AN4(["title_ar"])
+    NOTIFS --> AN5(["target_route"])
+    NOTIFS --> AN6(["occurred_at"])
+
+    %% --- خصائص NOTIFICATION_RECIPIENTS ---
+    NOTIF_REC --> ANR1(["<u>recipient_id</u>"])
+    NOTIF_REC --> ANR2(["is_read"])
+    NOTIF_REC --> ANR3(["read_at"])
+    NOTIF_REC --> ANR4(["delivered_at"])
+
+    %% --- خصائص ALERTS ---
+    ALERTS --> AAL1(["<u>alert_id</u>"])
+    ALERTS --> AAL2(["device_id"])
+    ALERTS --> AAL3(["review_status"])
+
+    %% --- تطبيق الأنماط ---
+    class ROLES,USERS,PERMISSIONS,ROLE_PERMS,USER_PERMS,USER_SESS,NOTIFS,NOTIF_REC,ALERTS entity
+    class R1,R2,R3,R4,R5,R6,R7,R8,R9 rel
+    class AR1,AU1,AP1,AUP1,AUS1,AN1,ANR1,AAL1 pk
+    class AR2,AR3,AU2,AU3,AU4,AU5,AU6,AU7,AP2,AP3,AP4,ARP1,AUP2,AUP3,AUP4,AUP5,AUS2,AUS3,AUS4,AN2,AN3,AN4,AN5,AN6,ANR2,ANR3,ANR4,AAL2,AAL3 attr
