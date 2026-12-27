@@ -1,5 +1,4 @@
 ```mermaid
-%%{init: ...
 %%{init: {
   "theme": "base",
   "themeVariables": {
@@ -43,10 +42,10 @@ flowchart LR
 
     ADM --> UC1 & UC2 & UC3 & UC4 & UC5 & UC6 & UC7 & UC8 & UC9
     SCH --> UC1 & UC4
-    SCH -. "تعديل الجداول ونقل القاعات" .-> FRAPPE
-    UC4 -. "مزامنة قراءة عبر الخادم" .-> FRAPPE
+    SCH -.->|تعديل الجداول ونقل القاعات| FRAPPE
+    UC4 -.->|مزامنة قراءة عبر الخادم| FRAPPE
     LEC --> UC1 & UC4 & UC5 & UC6
-    LEC -. "مشروط ومعطّل افتراضيًا" .-> UC7
+    LEC -.->|مشروط ومعطّل افتراضيًا| UC7
     STU --> UC1 & UC4 & UC5
     LAB --> UC1 & UC6 & UC8
     MNT --> UC1 & UC6 & UC8
@@ -56,6 +55,4 @@ flowchart LR
     class UC7 cond
     class FRAPPE ext
     style SYS fill:#FAFAFA,stroke:#14747E,stroke-width:1.8px,color:#0B4F5C
-
-(باقي الكود هنا)
 ```
